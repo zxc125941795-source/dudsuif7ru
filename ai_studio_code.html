@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 簡易 MBTI 測驗遊戲 🌟</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fcfcfc;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-text {
+            font-size: 1.25em;
+            margin-bottom: 20px;
+            color: #34495e;
+            font-weight: bold;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            font-size: 1.1em;
+        }
+
+        .options label:hover {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .navigation-buttons button {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            color: #fff;
+        }
+
+        .navigation-buttons button#prevBtn {
+            background-color: #95a5a6;
+        }
+        .navigation-buttons button#prevBtn:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .navigation-buttons button#nextBtn,
+        .navigation-buttons button#submitBtn {
+            background-color: #4CAF50; /* Green */
+        }
+        .navigation-buttons button#nextBtn:hover,
+        .navigation-buttons button#submitBtn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .navigation-buttons button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        #result-section {
+            margin-top: 40px;
+            padding: 25px;
+            border-top: 2px dashed #ccc;
+            text-align: center;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        #result-section h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        #mbti-type {
+            font-size: 3em;
+            color: #4CAF50;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #mbti-description {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        #restartBtn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        #restartBtn:hover {
+            background-color: #2980b9;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 10px;
+            background-color: #4CAF50;
+            border-radius: 5px;
+            transition: width 0.4s ease-in-out;
+        }
+
+        .current-question-indicator {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.6em;
+            }
+            .question-text {
+                font-size: 1.1em;
+            }
+            .options label {
+                font-size: 1em;
+            }
+            .navigation-buttons button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            #mbti-type {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 簡易 MBTI 測驗遊戲 🌟</h1>
+        <p style="text-align: center; margin-bottom: 30px; font-style: italic; color: #666;">
+            請仔細閱讀每個題目，並選擇最符合你的選項 (A 或 B)。
+        </p>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="current-question-indicator" id="questionIndicator"></div>
+
+        <div id="quiz-area">
+            <!-- Questions will be loaded here by JavaScript -->
+        </div>
+
+        <div class="navigation-buttons">
+            <button id="prevBtn" disabled>上一題</button>
+            <button id="nextBtn">下一題</button>
+            <button id="submitBtn" style="display: none;">查看結果</button>
+        </div>
+
+        <div id="result-section" style="display: none;">
+            <h2>🎉 測驗完成！🎉</h2>
+            <h3>你的 MBTI 類型是：</h3>
+            <p id="mbti-type">ENFJ</p>
+            <p id="mbti-description">（詳細描述將在此處顯示）</p>
+            <p style="font-size: 0.9em; color: #888;">
+                *此為簡易測驗結果，僅供參考。
+            </p>
+            <button id="restartBtn">重新開始測驗</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 外向 (E) vs 內向 (I)
+            { id: 1, text: "放學/下班後，你會：", options: [{ text: "喜歡約朋友出去玩", type: 'E' }, { text: "喜歡自己待在家裡充電", type: 'I' }] },
+            { id: 2, text: "在一個新團體中，你通常：", options: [{ text: "主動聊天，認識大家", type: 'E' }, { text: "安靜觀察，等熟了才加入", type: 'I' }] },
+            { id: 3, text: "遇到好消息時，你：", options: [{ text: "立刻分享給朋友", type: 'E' }, { text: "先自己消化，再找機會說", type: 'I' }] },
+            { id: 4, text: "週末假期你比較傾向：", options: [{ text: "安排聚會或出門活動", type: 'E' }, { text: "待在家裡做自己的事", type: 'I' }] },
+
+            // 感覺 (S) vs 直覺 (N)
+            { id: 5, text: "在學習/工作中，你：", options: [{ text: "喜歡有具體步驟、明確指示", type: 'S' }, { text: "喜歡自由發揮、發現新點子", type: 'N' }] },
+            { id: 6, text: "當你在看一部電影時，你：", options: [{ text: "注意細節與真實性", type: 'S' }, { text: "注意象徵、隱喻與意義", type: 'N' }] },
+            { id: 7, text: "面對一個專案時，你：", options: [{ text: "關注「現在要做什麼」", type: 'S' }, { text: "想到「未來可能會怎樣」", type: 'N' }] },
+            { id: 8, text: "朋友問路時，你：", options: [{ text: "說：「直走兩百公尺，看到便利商店就右轉」", type: 'S' }, { text: "說：「就像你平常去的咖啡廳那邊，往前走一下就到了」", type: 'N' }] },
+
+            // 思考 (T) vs 情感 (F)
+            { id: 9, text: "朋友和你有不同意見時，你會：", options: [{ text: "直接指出問題，理性討論", type: 'T' }, { text: "先顧及對方感受，再談想法", type: 'F' }] },
+            { id: 10, text: "做決定時，你：", options: [{ text: "優先考慮公平與邏輯", type: 'T' }, { text: "優先考慮人情與關係", type: 'F' }] },
+            { id: 11, text: "當有人請你幫忙時，你：", options: [{ text: "先評估自己能不能完成", type: 'T' }, { text: "通常會先答應，怕對方失望", type: 'F' }] },
+            { id: 12, text: "如果你當領導者，你會：", options: [{ text: "著重規則、效率與成果", type: 'T' }, { text: "著重團隊氣氛與和諧", type: 'F' }] },
+
+            // 判斷 (J) vs 知覺 (P)
+            { id: 13, text: "你做功課/工作時：", options: [{ text: "會先列好清單，逐項完成", type: 'J' }, { text: "靈感來了才動手", type: 'P' }] },
+            { id: 14, text: "出門旅行前，你：", options: [{ text: "安排詳細行程", type: 'J' }, { text: "帶著大方向就好，邊走邊決定", type: 'P' }] },
+            { id: 15, text: "如果遇到突發狀況，你：", options: [{ text: "希望有備用計畫", type: 'J' }, { text: "覺得臨場反應就好", type: 'P' }] },
+            { id: 16, text: "你對於「截止日期」的態度：", options: [{ text: "會提早完成比較安心", type: 'J' }, { text: "常常壓線完成，但也能成功", type: 'P' }] },
+        ];
+
+        const mbtiDescriptions = {
+            "ISTJ": "物流師 - 務實、盡責，注重秩序。你是一個可靠且有條理的人。",
+            "ISFJ": "守衛者 - 溫暖、有愛心，忠誠可靠。你樂於助人，重視和諧。",
+            "INFJ": "提倡者 - 深刻、有洞察力，熱衷於幫助他人。你富有同情心和遠見。",
+            "INTJ": "建築師 - 獨立、策略性，有遠見的。你擅長規劃和解決問題。",
+            "ISTP": "鑒賞家 - 冷靜、分析性，喜歡探索與動手做。你善於觀察和應變。",
+            "ISFP": "探險家 - 藝術性、敏感，享受當下。你充滿創意和自由精神。",
+            "INFP": "調停者 - 理想主義、富有想像力，追求意義。你內心溫和，富有同情心。",
+            "INTP": "邏輯學家 - 好奇、分析性，擅長複雜問題。你熱愛知識和邏輯分析。",
+            "ESTP": "創業家 - 精力充沛、隨性，喜歡行動。你充滿活力，享受刺激。",
+            "ESFP": "表演者 - 活潑、社交，享受生活。你熱情開朗，是人群中的焦點。",
+            "ENFP": "競選者 - 熱情、有創意，鼓舞人心。你樂觀向上，充滿無限可能。",
+            "ENTP": "辯論家 - 聰明、好奇，喜歡挑戰。你思維敏捷，樂於辯論。",
+            "ESTJ": "總經理 - 組織性強、果斷，是天生的領導者。你效率高，重視規則。",
+            "ESFJ": "執政官 - 社交、關懷，重視和諧。你善於溝通，是團隊的粘合劑。",
+            "ENFJ": "主人公 - 魅力十足、鼓舞人心，熱衷於引導他人。你富有同情心和影響力。",
+            "ENTJ": "指揮官 - 果斷、有抱負，是強大的領導者。你果斷堅定，目標明確。",
+        };
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null); // 儲存用戶選擇的選項 (A/B)
+        let userScores = {
+            'E': 0, 'I': 0,
+            'S': 0, 'N': 0,
+            'T': 0, 'F': 0,
+            'J': 0, 'P': 0
+        };
+
+        const quizArea = document.getElementById('quiz-area');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultSection = document.getElementById('result-section');
+        const mbtiTypeDisplay = document.getElementById('mbti-type');
+        const mbtiDescriptionDisplay = document.getElementById('mbti-description');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressBar = document.getElementById('progressBar');
+        const questionIndicator = document.getElementById('questionIndicator');
+
+        function loadQuestion() {
+            if (currentQuestionIndex < 0 || currentQuestionIndex >= questions.length) {
+                return;
+            }
+
+            const questionData = questions[currentQuestionIndex];
+            let questionHtml = `
+                <div class="question-section">
+                    <p class="question-text">${questionData.text}</p>
+                    <div class="options">
+            `;
+            questionData.options.forEach((option, index) => {
+                const optionId = `q${questionData.id}-option${index}`;
+                const isChecked = userAnswers[currentQuestionIndex] === option.type;
+                questionHtml += `
+                    <label for="${optionId}">
+                        <input type="radio" id="${optionId}" name="question-${questionData.id}" value="${option.type}" ${isChecked ? 'checked' : ''}>
+                        ${String.fromCharCode(65 + index)}. ${option.text}
+                    </label>
+                `;
+            });
+            questionHtml += `
+                    </div>
+                </div>
+            `;
+            quizArea.innerHTML = questionHtml;
+
+            // 更新按鈕狀態
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'inline-block';
+            submitBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'inline-block' : 'none';
+
+            updateProgressBar();
+            updateQuestionIndicator();
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function updateQuestionIndicator() {
+            questionIndicator.textContent = `第 ${currentQuestionIndex + 1} / ${questions.length} 題`;
+        }
+
+        function saveAnswer() {
+            const selectedOption = document.querySelector(`input[name="question-${questions[currentQuestionIndex].id}"]:checked`);
+            if (selectedOption) {
+                userAnswers[currentQuestionIndex] = selectedOption.value;
+            } else {
+                userAnswers[currentQuestionIndex] = null; // 如果沒有選擇，則清空
+            }
+        }
+
+        function calculateResult() {
+            // 重置分數
+            userScores = {
+                'E': 0, 'I': 0,
+                'S': 0, 'N': 0,
+                'T': 0, 'F': 0,
+                'J': 0, 'P': 0
+            };
+
+            userAnswers.forEach(answerType => {
+                if (answerType) {
+                    userScores[answerType]++;
+                }
+            });
+
+            let mbti = "";
+            mbti += userScores['E'] >= userScores['I'] ? 'E' : 'I';
+            mbti += userScores['S'] >= userScores['N'] ? 'S' : 'N';
+            mbti += userScores['T'] >= userScores['F'] ? 'T' : 'F';
+            mbti += userScores['J'] >= userScores['P'] ? 'J' : 'P';
+
+            return mbti;
+        }
+
+        function showResult() {
+            quizArea.style.display = 'none';
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'none';
+            progressBar.style.display = 'none';
+            questionIndicator.style.display = 'none';
+
+            const finalMbti = calculateResult();
+            mbtiTypeDisplay.textContent = finalMbti;
+            mbtiDescriptionDisplay.textContent = mbtiDescriptions[finalMbti] || "抱歉，此 MBTI 類型的描述尚未提供。";
+            resultSection.style.display = 'block';
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            userScores = {
+                'E': 0, 'I': 0,
+                'S': 0, 'N': 0,
+                'T': 0, 'F': 0,
+                'J': 0, 'P': 0
+            };
+
+            quizArea.style.display = 'block';
+            prevBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'inline-block';
+            submitBtn.style.display = 'none';
+            resultSection.style.display = 'none';
+            progressBar.style.display = 'block';
+            questionIndicator.style.display = 'block';
+            loadQuestion();
+        }
+
+        // 事件監聽器
+        nextBtn.addEventListener('click', () => {
+            saveAnswer();
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            saveAnswer();
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            saveAnswer();
+            // 檢查是否所有問題都已回答 (可選，但建議加入)
+            const allAnswered = userAnswers.every(answer => answer !== null);
+            if (!allAnswered) {
+                alert("你還有題目沒有回答完畢，請檢查！");
+                // 可以導向到未回答的題目
+                const firstUnansweredIndex = userAnswers.findIndex(answer => answer === null);
+                if (firstUnansweredIndex !== -1) {
+                    currentQuestionIndex = firstUnansweredIndex;
+                    loadQuestion();
+                }
+                return;
+            }
+            showResult();
+        });
+
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // 初始載入
+        loadQuestion();
+    </script>
+</body>
+</html>
